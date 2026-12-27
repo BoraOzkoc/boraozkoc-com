@@ -1,16 +1,26 @@
-import MouseFollower from './Components/MouseFollower';
-import Projects from './Components/Projects';
-import Bio from './Components/Bio';
-import GridSection from './Components/GridSection';
-import Footer from './Components/Footer';
+import About from './Components/About';
+import Contact from './Components/Contact';
+import Hero from './Components/Hero';
+import ProjectList from './Components/ProjectList';
+import TechStack from './Components/TechStack';
+import { structuredData } from './structuredData';
+
 export default function Home() {
 	return (
-		<main className="container flex h-full w-full flex-col items-center justify-center gap-20">
-			<MouseFollower />
-			<GridSection />
-			<Bio />
-			<Projects />
-			<Footer />
-		</main>
+		<>
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{
+					__html: JSON.stringify(structuredData).replace(/</g, '\\u003c')
+				}}
+			/>
+			<Hero />
+			<main>
+				<ProjectList />
+				<TechStack />
+				<About />
+			</main>
+			<Contact />
+		</>
 	);
 }

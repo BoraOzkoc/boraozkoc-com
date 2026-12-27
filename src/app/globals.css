@@ -1,39 +1,165 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-	--background: #000000;
-	--foreground: #ededed;
-}
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-}
-
-html {
-	scroll-behavior: smooth;
+@theme {
+	--color-ink: #0d3b32;
+	--color-hero: #0d3b32;
+	--color-hero-ink: #ffffff;
+	--color-card: #a9e5c3;
+	--color-found: #ffd45c;
+	--color-about: #e9f4ee;
+	--color-contact: #a9e5c3;
+	--color-contact-ink: #0d3b32;
+	--font-sans: var(--font-gabarito), ui-rounded, system-ui, sans-serif;
 }
 
-body {
-	color: var(--foreground);
-	background: var(--background);
-	font-family: Arial, Helvetica, sans-serif;
-}
-
-@keyframes scroll {
-	from {
-		transform: translateX(0);
+@layer base {
+	html {
+		scroll-behavior: smooth;
 	}
-	to {
-		transform: translateX(calc(-50%));
+
+	body {
+		background: #fff;
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-size: 1.125rem;
+		line-height: 1.5;
+	}
+
+	:focus-visible {
+		outline: 3px solid currentcolor;
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background: var(--color-card);
+		color: var(--color-ink);
 	}
 }
 
-.animate-scroll {
-	animation: scroll var(--animation-duration) var(--animation-direction) infinite linear;
+@utility shell {
+	width: min(100% - 2.5rem, 76rem);
+	margin-inline: auto;
 }
-.card {
-	@apply rounded-xl border border-[#b7b7b753] bg-[#22272f97];
+
+@utility text-link {
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+
+	&:hover {
+		text-decoration-thickness: 4px;
+	}
+}
+
+@layer components {
+	/* The board is as wide as it is tall, so capping the width by the screen height keeps it in view. */
+	.board {
+		width: min(100%, max(22rem, 100svh - 9rem));
+	}
+
+	.legal {
+		& p {
+			margin-top: 1rem;
+		}
+
+		& h2 {
+			margin-top: 2.5rem;
+			font-size: 1.5rem;
+			font-weight: 700;
+			line-height: 1.2;
+		}
+	}
+
+	.playing-card {
+		perspective: 900px;
+		aspect-ratio: 3 / 4;
+		cursor: pointer;
+	}
+
+	.playing-card-inner {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		transform-style: preserve-3d;
+		transform: rotateY(180deg);
+		transition: transform 420ms cubic-bezier(0.3, 1.3, 0.5, 1);
+	}
+
+	.playing-card[data-up='true'] .playing-card-inner {
+		transform: none;
+	}
+
+	.playing-card-face {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: 9%/6.75%;
+		backface-visibility: hidden;
+	}
+
+	.playing-card-back {
+		transform: rotateY(180deg);
+	}
+
+	.tool-table[data-waiting='true'] {
+		/* Not visibility: hidden, so screen readers and crawlers still get the list. */
+		opacity: 0;
+	}
+
+	.tool-card {
+		perspective: 900px;
+		aspect-ratio: 3 / 4;
+	}
+
+	.tool-card-inner {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		transform-style: preserve-3d;
+		transition: transform 260ms ease-out;
+	}
+
+	.tool-icon {
+		transition: transform 320ms cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+
+	@media (hover: hover) {
+		.tool-card:hover .tool-card-inner {
+			transform: translateY(-10px) rotate(-3deg);
+		}
+
+		.tool-card:hover .tool-icon {
+			transform: scale(1.2) rotate(8deg);
+		}
+	}
+
+	/* The two dots of the Ö hop when a face-down card is pointed at. */
+	.umlaut {
+		transition: transform 180ms ease-out;
+	}
+
+	.playing-card:hover .umlaut,
+	.playing-card:focus-visible .umlaut {
+		transform: translateY(-7px);
+	}
+
+	.playing-card:hover .umlaut + .umlaut,
+	.playing-card:focus-visible .umlaut + .umlaut {
+		transition-delay: 70ms;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	.playing-card-inner,
+	.tool-card-inner,
+	.tool-icon,
+	.umlaut {
+		transition: none !important;
+	}
 }
